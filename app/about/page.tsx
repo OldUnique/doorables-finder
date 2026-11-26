@@ -107,7 +107,7 @@ function AboutStory({ stats }: { stats: Stats }) {
         <h2>Get in touch</h2>
         <p>
           Questions, corrections and ideas are always welcome. You can email Josh at{" "}
-          <a href="mailto:hello@mydoorables.com">hello@mydoorables.com</a>, or see the{" "}
+          <a href="mailto:mydoorables@gmail.com">mydoorables@gmail.com</a>, or see the{" "}
           <Link href="/contact">contact page</Link> for other ways to get in touch. If you are new to Doorables, start with{" "}
           <Link href={`/guides/${GUIDES[0].slug}`}>{GUIDES[0].title}</Link>.
         </p>

@@ -14,7 +14,7 @@ Adorable Vault is run by Josh, a Doorables collector, as an independent fan proj
 
 ## Email
 
-You can email Josh directly at [hello@mydoorables.com](mailto:hello@mydoorables.com). It is the best address for account and privacy requests, press, partnerships and advertising, or anything you would rather not post on the site.
+You can email Josh directly at [mydoorables@gmail.com](mailto:mydoorables@gmail.com). It is the best address for account and privacy requests, press, partnerships and advertising, or anything you would rather not post on the site.
 
 ## Feedback page
 
@@ -29,7 +29,7 @@ The feedback page is the right place for:
 
 ## Account and privacy requests
 
-For questions about your account, or to request a copy, correction or deletion of your data, email [hello@mydoorables.com](mailto:hello@mydoorables.com) from the address on your account, or send a private message through the [feedback page](/feedback) with a reply email, and mention that it is a privacy request. Please do not include your password. Read the [privacy policy](/privacy) for details on what we store.
+For questions about your account, or to request a copy, correction or deletion of your data, email [mydoorables@gmail.com](mailto:mydoorables@gmail.com) from the address on your account, or send a private message through the [feedback page](/feedback) with a reply email, and mention that it is a privacy request. Please do not include your password. Read the [privacy policy](/privacy) for details on what we store.
 
 ## Marketplace questions
 
@@ -37,7 +37,7 @@ Adorable Vault does not handle payments or shipping for marketplace listings. Fo
 
 ## Press, partnerships and advertising
 
-For anything else, including partnership or advertising questions, email [hello@mydoorables.com](mailto:hello@mydoorables.com).
+For anything else, including partnership or advertising questions, email [mydoorables@gmail.com](mailto:mydoorables@gmail.com).
 
 ## Not affiliated with Disney or Just Play
 

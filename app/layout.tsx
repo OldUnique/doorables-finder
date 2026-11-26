@@ -420,7 +420,7 @@ export default function RootLayout({
                   <span aria-hidden="true">·</span>
                   <a href="/contact">Contact</a>
                   <span aria-hidden="true">·</span>
-                  <a href="mailto:hello@mydoorables.com">hello@mydoorables.com</a>
+                  <a href="mailto:mydoorables@gmail.com">mydoorables@gmail.com</a>
                 </div>
               </div>
             </div>

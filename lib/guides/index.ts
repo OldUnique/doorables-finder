@@ -24,6 +24,28 @@ export const GUIDES: GuideMeta[] = [
     updated: "2026-11-14",
   },
   {
+    slug: "how-doorables-mystery-packs-work",
+    title: "How Doorables Mystery Packs Work (and Why the Last Figure Is So Hard)",
+    shortTitle: "How mystery packs work",
+    description:
+      "How Doorables blind boxes, Mini Peeks, Multi Peeks and fixed sets work, the real math behind duplicates, and when to stop opening boxes and start trading.",
+    emoji: "🎁",
+    category: "Getting started",
+    readMinutes: 6,
+    updated: "2026-11-26",
+  },
+  {
+    slug: "doorables-glossary",
+    title: "Doorables Glossary: Collector Terms and Abbreviations",
+    shortTitle: "Collector glossary",
+    description:
+      "Plain-English definitions of Doorables collector terms: Peek, Mini Peek, SE, LE, UR, chase, flocked, color reveal, ISO, NFT, lot, NIB and more.",
+    emoji: "🔤",
+    category: "Getting started",
+    readMinutes: 6,
+    updated: "2026-11-26",
+  },
+  {
     slug: "how-to-identify-doorables",
     title: "How to Identify Which Doorables You Have",
     shortTitle: "Identify your figures",
@@ -68,6 +90,17 @@ export const GUIDES: GuideMeta[] = [
     updated: "2026-11-14",
   },
   {
+    slug: "caring-for-doorables",
+    title: "How to Clean, Store and Care for Doorables",
+    shortTitle: "Clean & care",
+    description:
+      "How to dust, wash and store Doorables safely, with care tips for flocked, metallic, glitter, color reveal and glow figures, plus how to avoid sun and heat damage.",
+    emoji: "🧼",
+    category: "Collecting",
+    readMinutes: 6,
+    updated: "2026-11-26",
+  },
+  {
     slug: "trading-and-selling-doorables",
     title: "Trading and Selling Doorables Safely",
     shortTitle: "Trade & sell safely",
@@ -88,6 +121,17 @@ export const GUIDES: GuideMeta[] = [
     category: "Buying & trading",
     readMinutes: 6,
     updated: "2026-11-14",
+  },
+  {
+    slug: "doorables-collecting-on-a-budget",
+    title: "Collecting Doorables on a Budget",
+    shortTitle: "Collect on a budget",
+    description:
+      "Practical ways to keep Doorables affordable: focused collecting goals, monthly budgets, cost per figure, making duplicates pay, and buying singles without overpaying.",
+    emoji: "💰",
+    category: "Buying & trading",
+    readMinutes: 5,
+    updated: "2026-11-26",
   },
   {
     slug: "spot-fake-damaged-doorables",

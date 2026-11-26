@@ -400,6 +400,7 @@ export default function RootLayout({
                 <a href="/collection">Collection</a>
                 <a href="/guides">Guides</a>
                 <a href="/series">Series</a>
+                <a href="/faq">FAQ</a>
                 <a href="/marketplace">Marketplace</a>
                 <a href="/demo">Demo</a>
                 <a href="/about">About</a>

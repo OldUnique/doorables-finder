@@ -8,6 +8,10 @@ import finding from "./finding-rare-doorables";
 import fakes from "./spot-fake-damaged-doorables";
 import parents from "./doorables-for-parents";
 import howToUse from "./how-to-use-adorable-vault";
+import packs from "./how-doorables-mystery-packs-work";
+import glossary from "./doorables-glossary";
+import budget from "./doorables-collecting-on-a-budget";
+import care from "./caring-for-doorables";
 
 export const GUIDE_BODIES: Record<string, string> = {
   "what-are-disney-doorables": whatAre,
@@ -20,4 +24,8 @@ export const GUIDE_BODIES: Record<string, string> = {
   "spot-fake-damaged-doorables": fakes,
   "doorables-for-parents": parents,
   "how-to-use-adorable-vault": howToUse,
+  "how-doorables-mystery-packs-work": packs,
+  "doorables-glossary": glossary,
+  "doorables-collecting-on-a-budget": budget,
+  "caring-for-doorables": care,
 };

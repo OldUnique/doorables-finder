@@ -18,6 +18,7 @@ export async function generateMetadata({
     title: `${username}'s Doorables Collection`,
     description: `See ${username}'s Disney Doorables collection, wishlist, and extras on Adorable Vault.`,
     path: `/collector/${encodeURIComponent(username)}`,
+    noIndex: true,
   });
 }
 

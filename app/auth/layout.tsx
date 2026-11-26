@@ -6,6 +6,7 @@ export const metadata: Metadata = pageMetadata({
   description:
     "Sign in to your Adorable Vault account to manage your Disney Doorables collection.",
   path: "/auth",
+  noIndex: true,
 });
 
 export default function Layout({ children }: { children: React.ReactNode }) {

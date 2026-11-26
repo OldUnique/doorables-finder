@@ -9,11 +9,12 @@ const navItems = [
   { href: "/", label: "Home", icon: "🏠" },
   { href: "/about", label: "About", icon: "💜" },
   { href: "/guides", label: "Guides", icon: "📖" },
+  { href: "/series", label: "Series", icon: "🗂️" },
+  { href: "/faq", label: "FAQ", icon: "❓" },
   { href: "/collection", label: "Collection", icon: "🧸" },
   { href: "/sell", label: "Sell", icon: "🏷️" },
   { href: "/marketplace", label: "Marketplace", icon: "🛍️" },
   { href: "/messages", label: "Messages", icon: "✉️" },
-  { href: "/feedback", label: "Feedback", icon: "💬" },
 ];
 
 function isActivePath(pathname: string, href: string) {
@@ -226,7 +227,7 @@ export default function Nav() {
     const check = () => {
       // Hamburger menu below 1180px so the desktop links never wrap onto a second row.
       setIsCompact(window.innerWidth < 1180);
-      setShowIcons(window.innerWidth >= 1440);
+      setShowIcons(window.innerWidth >= 1680);
     };
 
     check();

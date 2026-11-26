@@ -17,6 +17,9 @@ import "../../content.css";
 export const revalidate = 3600;
 export const dynamicParams = true;
 
+// Series with only a handful of figures are too thin to be useful search results on their own.
+const MIN_INDEXABLE = 4;
+
 export async function generateStaticParams() {
   const series = summarizeSeries(await getCatalog());
   return series.map((s) => ({ slug: s.slug }));
@@ -43,6 +46,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!summary) return { title: "Series not found", robots: { index: false } };
   const top = summary.topMovies.slice(0, 3).map((m) => m.movie).join(", ");
   return pageMetadata({
+    noIndex: summary.count < MIN_INDEXABLE,
     title: seriesTitle(summary),
     description: `Full Disney Doorables ${summary.name} checklist: all ${summary.count} figures with rarity${
       top ? `, featuring ${top}` : ""
@@ -107,6 +111,91 @@ function describe(s: SeriesSummary, list: CatalogFigure[]) {
   return paras;
 }
 
+const CHASE_TIERS = ["Ultra Rare", "Special Edition", "Limited Edition", "Super Rare"];
+
+function baseName(name: string) {
+  return name.replace(/\s*\([^)]*\)\s*/g, " ").replace(/\s+/g, " ").trim().toLowerCase();
+}
+
+function namesFor(list: CatalogFigure[], limit = 12) {
+  const names = list.map((f) => f.name);
+  if (names.length <= limit) return joinList(names);
+  return `${names.slice(0, limit).join(", ")} and ${names.length - limit} more`;
+}
+
+// Expected number of figures needed to complete an n-figure set if every figure were equally likely (n * H_n).
+function equalOddsCompletion(n: number) {
+  let h = 0;
+  for (let k = 1; k <= n; k++) h += 1 / k;
+  return Math.round(n * h);
+}
+
+function insights(s: SeriesSummary, list: CatalogFigure[]) {
+  const blind = s.group !== "sets";
+  const sorted = [...list].sort((a, b) => a.name.localeCompare(b.name));
+  const chaseGroups = CHASE_TIERS.map((tier) => ({ tier, figs: sorted.filter((f) => f.rarity === tier) })).filter(
+    (g) => g.figs.length
+  );
+  const bonus = sorted.filter((f) => f.rarity === "Bonus");
+
+  const byMovie = s.topMovies
+    .filter((m) => m.count >= 2)
+    .slice(0, 5)
+    .map((m) => ({ movie: m.movie, figs: sorted.filter((f) => f.movie === m.movie) }));
+
+  const versions = new Map<string, CatalogFigure[]>();
+  for (const f of sorted) {
+    const key = baseName(f.name);
+    versions.set(key, [...(versions.get(key) || []), f]);
+  }
+  const repeats = Array.from(versions.values())
+    .filter((v) => v.length > 1)
+    .sort((a, b) => b.length - a.length || a[0].name.localeCompare(b[0].name))
+    .slice(0, 8);
+
+  const faq: { q: string; a: string }[] = [];
+  faq.push({
+    q: `How many figures are in Doorables ${s.name}?`,
+    a: `The Adorable Vault catalog lists ${s.count} figure${s.count === 1 ? "" : "s"} in ${s.name}${
+      s.rarityCounts.length ? `: ${joinList(s.rarityCounts.map((r) => `${r.count} ${r.rarity}`))}` : ""
+    }.`,
+  });
+  if (chaseGroups.length) {
+    faq.push({
+      q: `What are the rarest figures in ${s.name}?`,
+      a: chaseGroups
+        .slice()
+        .reverse()
+        .map((g) => `The ${g.tier} figure${g.figs.length === 1 ? " is" : "s are"} ${namesFor(g.figs, 10)}.`)
+        .join(" "),
+    });
+  } else if (bonus.length) {
+    faq.push({
+      q: `Does ${s.name} have a bonus figure?`,
+      a: `Yes. The catalog lists ${namesFor(bonus)} as ${bonus.length === 1 ? "the Bonus figure" : "Bonus figures"}.`,
+    });
+  }
+  if (s.topMovies.length) {
+    faq.push({
+      q: `Which movies are in ${s.name}?`,
+      a:
+        s.movieCount === 1
+          ? `Every figure in ${s.name} is from ${s.topMovies[0].movie}.`
+          : `${s.name} has characters from ${s.movieCount} movies and franchises. The biggest groups are ${joinList(
+              s.topMovies.slice(0, 5).map((m) => `${m.movie} (${m.count})`)
+            )}.`,
+    });
+  }
+  faq.push({
+    q: `How do I complete ${s.name}?`,
+    a: blind
+      ? `Open blind boxes while most of the checklist is still missing, then switch to trading your duplicates once most new boxes give you figures you already have, and buy single figures for the last few chase figures. Tracking what you own makes it easy to see what to trade.`
+      : `${s.name} is a fixed set, so the simplest way to complete it is to buy the full set while it is still in stores. After it sells out, look for the set or the individual figures from other collectors, and check for fakes before you buy.`,
+  });
+
+  return { blind, chaseGroups, bonus, byMovie, repeats, faq, completion: blind && s.count >= 5 && s.subcategories.length <= 1 ? equalOddsCompletion(s.count) : 0 };
+}
+
 export default async function SeriesPage({ params }: Props) {
   const { slug } = await params;
   const { all, summary, list } = await load(slug);
@@ -117,6 +206,7 @@ export default async function SeriesPage({ params }: Props) {
   );
   const note = SERIES_NOTES[summary.name];
   const paras = describe(summary, list);
+  const info = insights(summary, list);
 
   const groupPeers = all.filter((s) => s.group === summary.group && s.slug !== summary.slug);
   const idx = all.findIndex((s) => s.slug === summary.slug);
@@ -140,6 +230,15 @@ export default async function SeriesPage({ params }: Props) {
         { "@type": "ListItem", position: 2, name: "Series", item: `${SITE_URL}/series` },
         { "@type": "ListItem", position: 3, name: summary.name, item: `${SITE_URL}/series/${summary.slug}` },
       ],
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: info.faq.map((f) => ({
+        "@type": "Question",
+        name: f.q,
+        acceptedAnswer: { "@type": "Answer", text: f.a },
+      })),
     },
   ];
 
@@ -177,6 +276,84 @@ export default async function SeriesPage({ params }: Props) {
               Not sure which version of a character you have? Try <Link href="/guides/how-to-identify-doorables">how to identify your Doorables</Link>.
             </p>
 
+            {info.chaseGroups.length > 0 && (
+              <>
+                <h2 id="chase">The chase figures</h2>
+                <p>
+                  These are the figures most collectors end up hunting for in {summary.name}, from the hardest to find down:
+                </p>
+                <ul>
+                  {[...info.chaseGroups].reverse().map((g) => (
+                    <li key={g.tier}>
+                      <strong>{g.tier}{g.figs.length === 1 ? "" : "s"} ({g.figs.length}):</strong> {namesFor(g.figs, 20)}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+            {info.chaseGroups.length === 0 && info.bonus.length > 0 && (
+              <>
+                <h2 id="bonus">The bonus figure{info.bonus.length === 1 ? "" : "s"}</h2>
+                <p>
+                  {summary.name} includes {namesFor(info.bonus)} as {info.bonus.length === 1 ? "a Bonus figure" : "Bonus figures"},
+                  which fixed-set checklists use for an extra figure packed with the main lineup.
+                </p>
+              </>
+            )}
+
+            {info.byMovie.length > 1 && (
+              <>
+                <h2 id="characters">Characters by movie</h2>
+                <ul>
+                  {info.byMovie.map((m) => (
+                    <li key={m.movie}>
+                      <strong>{m.movie}:</strong> {namesFor(m.figs, 10)}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+
+            {info.repeats.length > 0 && (
+              <>
+                <h2 id="versions">Characters with more than one version</h2>
+                <p>
+                  Some characters appear more than once in {summary.name}, usually with a different pose, outfit, finish or
+                  rarity. Check carefully which version you have before you trade:
+                </p>
+                <ul>
+                  {info.repeats.map((v) => (
+                    <li key={v[0].id}>
+                      {joinList(v.map((f) => `${f.name} (${f.rarity})`))}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+
+            <h2 id="tips">Collecting tips for {summary.name}</h2>
+            {info.blind ? (
+              <p>
+                {info.completion > 0 && (
+                  <>
+                    Even if every figure were packed equally often, finishing a {summary.count}-figure blind series by
+                    opening boxes alone would take about {info.completion} figures on average, and rarer tiers push that
+                    higher.{" "}
+                  </>
+                )}
+                The efficient approach is to open boxes early, track every figure you get, trade your duplicates once
+                most new figures are repeats, and buy single figures for the last few chases. The{" "}
+                <Link href="/guides/how-doorables-mystery-packs-work">mystery packs guide</Link> explains why.
+              </p>
+            ) : (
+              <p>
+                Because {summary.name} is a fixed set, you know what you are getting and there are no duplicates. Sets
+                like this are often sold for a limited time or by a single store, so they can be harder to find later
+                than blind-box figures. If you are buying it second-hand, compare the figures against the checklist
+                below and read <Link href="/guides/spot-fake-damaged-doorables">how to spot fakes</Link> first.
+              </p>
+            )}
+
             {summary.topMovies.length > 1 && (
               <>
                 <h2 id="movies">Movies and franchises</h2>
@@ -203,6 +380,15 @@ export default async function SeriesPage({ params }: Props) {
                 <div className="cvFigureMeta">
                   {[f.movie, summary.subcategories.length > 1 ? f.subcategory : ""].filter(Boolean).join(" · ") || "\u00a0"}
                 </div>
+              </div>
+            ))}
+          </div>
+          <div className="cvProse" style={{ marginTop: 22 }}>
+            <h2 id="faq">{summary.name} FAQ</h2>
+            {info.faq.map((f) => (
+              <div key={f.q}>
+                <h3>{f.q}</h3>
+                <p>{f.a}</p>
               </div>
             ))}
           </div>
@@ -238,6 +424,16 @@ export default async function SeriesPage({ params }: Props) {
               </div>
             </div>
           )}
+          <div className="cvBox">
+            <div className="cvBoxTitle">Helpful guides</div>
+            <ul className="cvToc">
+              <li><Link href="/guides/doorables-rarity-explained">Rarity explained</Link></li>
+              <li><Link href="/guides/how-to-identify-doorables">Identify your figures</Link></li>
+              <li><Link href="/guides/how-doorables-mystery-packs-work">How mystery packs work</Link></li>
+              <li><Link href="/guides/spot-fake-damaged-doorables">Spot fakes and damage</Link></li>
+              <li><Link href="/faq">Doorables FAQ</Link></li>
+            </ul>
+          </div>
         </aside>
       </div>
 

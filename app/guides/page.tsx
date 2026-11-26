@@ -88,6 +88,7 @@ export default function GuidesHub() {
         </p>
         <div className="cvBtnRow">
           <Link href="/series" className="cvBtn">See all series & sets</Link>
+          <Link href="/faq" className="cvBtn cvBtnGhost">Read the Doorables FAQ</Link>
           <Link href="/demo" className="cvBtn cvBtnGhost">Try the free tracker demo</Link>
         </div>
       </section>

@@ -6,6 +6,7 @@ export const metadata: Metadata = pageMetadata({
   description:
     "Track every Disney Doorables series: mark figures owned, wanted, or extra, add notes, and see your progress by series, rarity, and movie.",
   path: "/collection",
+  noIndex: true,
 });
 
 export default function Layout({ children }: { children: React.ReactNode }) {

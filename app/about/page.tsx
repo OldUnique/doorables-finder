@@ -1,9 +1,12 @@
 import Link from "next/link";
 import AboutClient from "./AboutClient";
 import { GUIDES } from "../../lib/guides";
+import { getCatalog, summarizeSeries } from "../../lib/catalog";
 import "../content.css";
 
-function AboutStory() {
+type Stats = { figures: number; series: number; photos: number };
+
+function AboutStory({ stats }: { stats: Stats }) {
   return (
     <section className="cvArticle" style={{ marginTop: 18 }} aria-labelledby="our-story">
       <div className="cvProse">
@@ -46,6 +49,53 @@ function AboutStory() {
           missing figures or mistakes on the <Link href="/feedback">feedback page</Link>.
         </p>
 
+        {stats.figures > 0 && (
+          <>
+            <h2>Adorable Vault by the numbers</h2>
+            <ul>
+              <li>
+                <strong>{stats.figures.toLocaleString("en-US")} figures</strong> in the catalog, across{" "}
+                <strong>{stats.series} series, lines and sets</strong>, each with its own{" "}
+                <Link href="/series">checklist page</Link>.
+              </li>
+              <li>
+                <strong>{stats.photos.toLocaleString("en-US")} figures with a reviewed photo</strong>. The rest show
+                &ldquo;Add image&rdquo; until a collector submits a photo that can be confirmed.
+              </li>
+              <li>
+                <strong>{GUIDES.length} free collector guides</strong>, plus a <Link href="/faq">Doorables FAQ</Link>.
+              </li>
+              <li>
+                <strong>$0</strong> to use every feature, for every collector.
+              </li>
+            </ul>
+          </>
+        )}
+
+        <h2>Editorial standards</h2>
+        <p>
+          Everything on Adorable Vault is written for collectors, by a collector. A few rules guide what gets published:
+        </p>
+        <ul>
+          <li>
+            <strong>Sources first.</strong> Figure names, series and rarities come from manufacturer listings, the
+            checklists printed in Doorables packaging and well-established collector checklists. If a detail cannot be
+            confirmed, it is left out or marked Unknown instead of guessed.
+          </li>
+          <li>
+            <strong>Photos are reviewed.</strong> Collector-submitted photos are checked before they go live, and photos
+            that might show the wrong figure or version are removed until a better one is submitted.
+          </li>
+          <li>
+            <strong>Guides are practical and kept current.</strong> Each guide shows the date it was last updated, and
+            series facts are pulled from the live catalog, so counts stay accurate as new figures are added.
+          </li>
+          <li>
+            <strong>Corrections are welcome.</strong> If you spot a mistake, report it on the{" "}
+            <Link href="/feedback">feedback page</Link> and it will be checked and fixed.
+          </li>
+        </ul>
+
         <h2>How the site is funded</h2>
         <p>
           Every feature on Adorable Vault is free for every collector, with no plans or paywalls. The site is supported
@@ -65,6 +115,14 @@ function AboutStory() {
   );
 }
 
-export default function AboutPage() {
-  return <AboutClient story={<AboutStory />} />;
+export const revalidate = 3600;
+
+export default async function AboutPage() {
+  const catalog = await getCatalog();
+  const stats: Stats = {
+    figures: catalog.length,
+    series: summarizeSeries(catalog).length,
+    photos: catalog.filter((f) => f.image).length,
+  };
+  return <AboutClient story={<AboutStory stats={stats} />} />;
 }

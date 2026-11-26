@@ -97,9 +97,15 @@ function inline(text: string, keyBase: string): ReactNode[] {
             {label}
           </Link>
         ) : (
-          <a key={`${keyBase}-a${i++}`} href={href} target="_blank" rel="noopener noreferrer">
-            {label}
-          </a>
+          href.startsWith("mailto:") ? (
+            <a key={`${keyBase}-a${i++}`} href={href}>
+              {label}
+            </a>
+          ) : (
+            <a key={`${keyBase}-a${i++}`} href={href} target="_blank" rel="noopener noreferrer">
+              {label}
+            </a>
+          )
         )
       );
     }

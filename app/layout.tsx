@@ -419,6 +419,8 @@ export default function RootLayout({
                   <a href="/terms">Terms of Use</a>
                   <span aria-hidden="true">·</span>
                   <a href="/contact">Contact</a>
+                  <span aria-hidden="true">·</span>
+                  <a href="mailto:hello@mydoorables.com">hello@mydoorables.com</a>
                 </div>
               </div>
             </div>

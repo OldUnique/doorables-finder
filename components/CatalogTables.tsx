@@ -97,3 +97,137 @@ export function SeriesTable({ series }: { series: SeriesSummary[] }) {
     </>
   );
 }
+
+function harmonic(n: number) {
+  let h = 0;
+  for (let k = 1; k <= n; k++) h += 1 / k;
+  return n * h;
+}
+
+function seriesSlugOf(name: string) {
+  return name
+    .toLowerCase()
+    .replace(/&/g, " and ")
+    .replace(/['’]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+const mainOnly = (series: SeriesSummary[]) => series.filter((s) => s.group === "main");
+const tierCount = (s: SeriesSummary, rarity: string) => s.rarityCounts.find((r) => r.rarity === rarity)?.count || 0;
+
+// Main numbered series with theme, size and chase counts (used by the series timeline guide).
+export function MainSeriesTable({ series }: { series: SeriesSummary[] }) {
+  const rows = mainOnly(series);
+  if (!rows.length) {
+    return (
+      <p>
+        The live table is temporarily unavailable. You can still browse every series on the <Link href="/series">series page</Link>.
+      </p>
+    );
+  }
+  return (
+    <div className="cvTableWrap">
+      <table className="cvTable">
+        <thead>
+          <tr>
+            <th>Series</th>
+            <th>Theme</th>
+            <th className="num">Figures</th>
+            <th className="num">Ultra Rare</th>
+            <th className="num">Special Ed.</th>
+            <th className="num">Limited Ed.</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((s) => (
+            <tr key={s.slug}>
+              <td><Link href={`/series/${s.slug}`}>{s.name}</Link></td>
+              <td>{s.subcategories.length === 1 ? s.subcategories[0] : "–"}</td>
+              <td className="num">{s.count}</td>
+              <td className="num">{tierCount(s, "Ultra Rare") || "–"}</td>
+              <td className="num">{tierCount(s, "Special Edition") || "–"}</td>
+              <td className="num">{tierCount(s, "Limited Edition") || "–"}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+// Equal-odds completion estimates for each main series (used by the completion math guide).
+export function CompletionTable({ series }: { series: SeriesSummary[] }) {
+  const rows = mainOnly(series);
+  if (!rows.length) return null;
+  return (
+    <div className="cvTableWrap">
+      <table className="cvTable">
+        <thead>
+          <tr>
+            <th>Series</th>
+            <th className="num">Figures</th>
+            <th className="num">Pulls to finish*</th>
+            <th className="num">Per figure</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((s) => {
+            const e = harmonic(s.count);
+            return (
+              <tr key={s.slug}>
+                <td>
+                  <Link href={`/tools/completion-calculator?series=${s.slug}`}>{s.name}</Link>
+                </td>
+                <td className="num">{s.count}</td>
+                <td className="num">{fmt(Math.round(e))}</td>
+                <td className="num">{(e / s.count).toFixed(1)}×</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      <p style={{ fontSize: 13, color: "rgba(255,255,255,0.7)", margin: "8px 14px 12px" }}>
+        * Average figures needed from zero if every figure were equally likely, the best case. Tap a series to open it in the
+        calculator.
+      </p>
+    </div>
+  );
+}
+
+// A series checklist grouped by rarity tier, rarest first (used by series spotlight guides).
+export function SeriesTierList({ figures, series }: { figures: CatalogFigure[]; series: string }) {
+  const list = figures.filter((f) => f.series === series);
+  if (!list.length) return null;
+  const tiers = Array.from(new Set(list.map((f) => f.rarity))).sort((a, b) => rarityRank(b) - rarityRank(a));
+  return (
+    <div className="cvTableWrap">
+      <table className="cvTable">
+        <thead>
+          <tr>
+            <th>Rarity</th>
+            <th className="num">Count</th>
+            <th>Figures (movie)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {tiers.map((t) => {
+            const figs = list.filter((f) => f.rarity === t).sort((a, b) => a.name.localeCompare(b.name));
+            return (
+              <tr key={t}>
+                <td style={{ whiteSpace: "nowrap" }}>{t}</td>
+                <td className="num">{figs.length}</td>
+                <td style={{ overflowWrap: "anywhere" }}>
+                  {figs.map((f) => (f.movie ? `${f.name} (${f.movie})` : f.name)).join(", ")}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      <p style={{ fontSize: 13, color: "rgba(255,255,255,0.7)", margin: "8px 14px 12px" }}>
+        Live from the catalog. <Link href={`/series/${seriesSlugOf(series)}`}>See the full {series} checklist →</Link>
+      </p>
+    </div>
+  );
+}

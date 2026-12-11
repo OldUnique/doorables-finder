@@ -208,3 +208,72 @@ export const SERIES_NOTES: Record<string, string> = {
   "Costume Foodies":
     "Costume Foodies is a 36-figure line of characters dressed as food. Only the figures that Just Play and Disney Store have officially named are in the catalog so far; the rest will be added when a full list is published.",
 };
+
+// Indexing policy: only series pages with real depth go to search engines.
+// A page is indexable when it has a sourced editorial note or a large checklist (30+ figures).
+// Smaller sets stay reachable for visitors but are marked noindex and left out of the sitemap,
+// so crawlers spend their time on the richest pages instead of near-identical small set pages.
+export const INDEXABLE_MIN_FIGURES = 30;
+
+export function isIndexableSeries(s: Pick<SeriesSummary, "name" | "count">) {
+  return Boolean(SERIES_NOTES[s.name]) || s.count >= INDEXABLE_MIN_FIGURES;
+}
+
+// Compact, client-safe series data for the collector tools.
+export type ToolTier = { rarity: string; count: number; photos: number };
+export type ToolSeries = {
+  key: string; // unique id: series slug, plus subcategory slug for multi-wave lines
+  slug: string; // series page slug
+  name: string; // display name
+  series: string;
+  wave: string;
+  group: SeriesGroup;
+  count: number;
+  movieCount: number;
+  photos: number;
+  blind: boolean;
+  tiers: ToolTier[];
+};
+
+function tiersFor(list: CatalogFigure[]): ToolTier[] {
+  const m = new Map<string, ToolTier>();
+  for (const f of list) {
+    const t = m.get(f.rarity) || { rarity: f.rarity, count: 0, photos: 0 };
+    t.count += 1;
+    if (f.image) t.photos += 1;
+    m.set(f.rarity, t);
+  }
+  return Array.from(m.values()).sort((a, b) => rarityRank(a.rarity) - rarityRank(b.rarity));
+}
+
+export function toolSeries(figures: CatalogFigure[]): ToolSeries[] {
+  const summaries = summarizeSeries(figures);
+  const out: ToolSeries[] = [];
+  for (const s of summaries) {
+    const list = figures.filter((f) => f.series === s.name);
+    const make = (wave: string, items: CatalogFigure[]): ToolSeries => ({
+      key: wave ? `${s.slug}--${seriesSlug(wave)}` : s.slug,
+      slug: s.slug,
+      name: wave ? `${s.name}: ${wave}` : s.name,
+      series: s.name,
+      wave,
+      group: s.group,
+      count: items.length,
+      movieCount: new Set(items.map((f) => f.movie).filter(Boolean)).size,
+      photos: items.filter((f) => f.image).length,
+      blind: items.some((f) => /common|rare/i.test(f.rarity)),
+      tiers: tiersFor(items),
+    });
+    if (s.subcategories.length > 1) {
+      for (const sub of s.subcategories) {
+        const items = list.filter((f) => f.subcategory === sub);
+        if (items.length >= 4) out.push(make(sub, items));
+      }
+      const loose = list.filter((f) => !f.subcategory);
+      if (loose.length >= 4) out.push(make("Main line", loose));
+    } else {
+      out.push(make("", list));
+    }
+  }
+  return out;
+}

@@ -14,7 +14,7 @@ export const metadata: Metadata = {
     template: "%s | Adorable Vault",
   },
   description:
-    "Track your Doorables collection, wishlist, extras, marketplace listings, and public collector profile with Adorable Vault.",
+    "Free Disney Doorables checklists for every series, in-depth collector guides, completion odds tools, and a free collection tracker.",
   applicationName: "Adorable Vault",
   keywords: [
     "Doorables tracker",
@@ -369,6 +369,32 @@ export default function RootLayout({
           }
         `}</style>
 
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify([
+              {
+                "@context": "https://schema.org",
+                "@type": "WebSite",
+                name: "Adorable Vault",
+                alternateName: "MyDoorables",
+                url: "https://www.mydoorables.com",
+                description:
+                  "Free Disney Doorables checklists, collector guides, completion odds tools and a collection tracker.",
+                inLanguage: "en-US",
+              },
+              {
+                "@context": "https://schema.org",
+                "@type": "Organization",
+                name: "Adorable Vault",
+                url: "https://www.mydoorables.com",
+                logo: "https://www.mydoorables.com/icon.png",
+                email: "mydoorables@gmail.com",
+                founder: { "@type": "Person", name: "Josh" },
+              },
+            ]),
+          }}
+        />
         <a href="#main-content" className="skipLink">
           Skip to content
         </a>
@@ -397,14 +423,15 @@ export default function RootLayout({
               </div>
 
               <nav className="footerLinks" aria-label="Footer navigation">
-                <a href="/collection">Collection</a>
                 <a href="/guides">Guides</a>
-                <a href="/series">Series</a>
+                <a href="/series">Checklists</a>
+                <a href="/tools">Tools</a>
                 <a href="/faq">FAQ</a>
-                <a href="/marketplace">Marketplace</a>
-                <a href="/demo">Demo</a>
                 <a href="/about">About</a>
                 <a href="/contact">Contact</a>
+                <a href="/collection">Collection</a>
+                <a href="/marketplace">Marketplace</a>
+                <a href="/demo">Demo</a>
                 <a href="/feedback">Feedback</a>
               </nav>
 

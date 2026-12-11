@@ -9,6 +9,7 @@ export type GuideMeta = {
   category: "Getting started" | "Collecting" | "Buying & trading" | "Using the vault";
   readMinutes: number;
   updated: string; // ISO date
+  published?: string; // ISO date, defaults to the site launch of guides
 };
 
 export const GUIDES: GuideMeta[] = [
@@ -25,6 +26,7 @@ export const GUIDES: GuideMeta[] = [
   },
   {
     slug: "how-doorables-mystery-packs-work",
+    published: "2026-11-26",
     title: "How Doorables Mystery Packs Work (and Why the Last Figure Is So Hard)",
     shortTitle: "How mystery packs work",
     description:
@@ -36,6 +38,7 @@ export const GUIDES: GuideMeta[] = [
   },
   {
     slug: "doorables-glossary",
+    published: "2026-11-26",
     title: "Doorables Glossary: Collector Terms and Abbreviations",
     shortTitle: "Collector glossary",
     description:
@@ -79,6 +82,54 @@ export const GUIDES: GuideMeta[] = [
     updated: "2026-11-14",
   },
   {
+    slug: "doorables-series-timeline",
+    published: "2026-12-11",
+    title: "Disney Doorables Series Timeline and Buying Guide (Series 1 to 16)",
+    shortTitle: "Series timeline & buying guide",
+    description:
+      "Every main Doorables series in order, from the 2018 Moose Toys launch to Series 16 Ticket to Fun: sizes, themes, chase figures and which series to collect at each stage.",
+    emoji: "🗓️",
+    category: "Collecting",
+    readMinutes: 10,
+    updated: "2026-12-11",
+  },
+  {
+    slug: "series-16-ticket-to-fun",
+    published: "2026-12-11",
+    title: "Doorables Series 16 Ticket to Fun: Complete Collector's Deep Dive",
+    shortTitle: "Series 16 deep dive",
+    description:
+      "Everything about Doorables Series 16 Ticket to Fun: all 50 figures by rarity, the chase figures, split pairs to know before trading, completion odds and a plan to finish it.",
+    emoji: "🎪",
+    category: "Collecting",
+    readMinutes: 9,
+    updated: "2026-12-11",
+  },
+  {
+    slug: "doorables-completion-math",
+    published: "2026-12-11",
+    title: "How Many Boxes to Finish a Doorables Series? The Math Explained",
+    shortTitle: "The math of finishing",
+    description:
+      "The coupon collector's problem in plain English, with real Doorables checklist sizes: why the last figures cost the most, how rarity changes everything, and when to trade instead.",
+    emoji: "🧮",
+    category: "Buying & trading",
+    readMinutes: 9,
+    updated: "2026-12-11",
+  },
+  {
+    slug: "doorables-checklists-and-box-codes",
+    published: "2026-12-11",
+    title: "Doorables Checklists, Box Labels and Codes: What They Really Tell You",
+    shortTitle: "Checklists & box codes",
+    description:
+      "How to read a Doorables box and checklist: series, format, figure counts, rarity keys and figure numbers, what barcodes and batch codes mean, and why coded boxes are a myth.",
+    emoji: "🏷️",
+    category: "Getting started",
+    readMinutes: 8,
+    updated: "2026-12-11",
+  },
+  {
     slug: "organize-and-display-doorables",
     title: "How to Organize and Display Your Doorables Collection",
     shortTitle: "Organize & display",
@@ -91,6 +142,7 @@ export const GUIDES: GuideMeta[] = [
   },
   {
     slug: "caring-for-doorables",
+    published: "2026-11-26",
     title: "How to Clean, Store and Care for Doorables",
     shortTitle: "Clean & care",
     description:
@@ -124,6 +176,7 @@ export const GUIDES: GuideMeta[] = [
   },
   {
     slug: "doorables-collecting-on-a-budget",
+    published: "2026-11-26",
     title: "Collecting Doorables on a Budget",
     shortTitle: "Collect on a budget",
     description:

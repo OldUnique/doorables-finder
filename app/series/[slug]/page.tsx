@@ -5,6 +5,7 @@ import { pageMetadata, SITE_URL } from "../../../lib/seo";
 import {
   getCatalog,
   mainSeriesNumber,
+  isIndexableSeries,
   rarityRank,
   summarizeSeries,
   SERIES_GROUP_LABELS,
@@ -16,9 +17,6 @@ import "../../content.css";
 
 export const revalidate = 3600;
 export const dynamicParams = true;
-
-// Series with only a handful of figures are too thin to be useful search results on their own.
-const MIN_INDEXABLE = 4;
 
 export async function generateStaticParams() {
   const series = summarizeSeries(await getCatalog());
@@ -46,7 +44,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!summary) return { title: "Series not found", robots: { index: false } };
   const top = summary.topMovies.slice(0, 3).map((m) => m.movie).join(", ");
   return pageMetadata({
-    noIndex: summary.count < MIN_INDEXABLE,
+    noIndex: !isIndexableSeries(summary),
     title: seriesTitle(summary),
     description: `Full Disney Doorables ${summary.name} checklist: all ${summary.count} figures with rarity${
       top ? `, featuring ${top}` : ""
@@ -100,15 +98,60 @@ function describe(s: SeriesSummary, list: CatalogFigure[]) {
   };
   paras.push(groupText[s.group]);
 
-  const withPhotos = list.filter((f) => f.image).length;
-  paras.push(
-    withPhotos === list.length
-      ? "Every figure on this page has a catalog photo to help you identify it."
-      : withPhotos > 0
-      ? `${withPhotos} of the ${list.length} figures have a catalog photo so far. Collectors can submit photos for the rest from the tracker.`
-      : "Photos for this release have not been added yet. Collectors can submit photos from the tracker, and the figure names, rarities and movies below are still complete."
-  );
   return paras;
+}
+
+
+const CHASE_SET = new Set(["Ultra Rare", "Special Edition", "Limited Edition", "Super Rare"]);
+
+function chaseCount(s: SeriesSummary) {
+  return s.rarityCounts.filter((r) => CHASE_SET.has(r.rarity)).reduce((a, r) => a + r.count, 0);
+}
+
+function ordinal(n: number) {
+  const v = n % 100;
+  if (v >= 11 && v <= 13) return `${n}th`;
+  return `${n}${["th", "st", "nd", "rd"][n % 10] || "th"}`;
+}
+
+// Data-driven comparison with the series' peers, so every page says something specific about its own checklist.
+function compare(s: SeriesSummary, all: SeriesSummary[]) {
+  const peers = all.filter((p) => p.group === s.group);
+  if (peers.length < 3) return "";
+  const GROUP_NOUN: Record<SeriesSummary["group"], string> = {
+    main: "main numbered series",
+    "starwars-marvel": "Star Wars and Marvel lines",
+    lines: "themed blind-box lines",
+    sets: "fixed sets",
+  };
+  const groupName = GROUP_NOUN[s.group];
+  const bySize = [...peers].sort((a, b) => b.count - a.count);
+  const rank = bySize.findIndex((p) => p.slug === s.slug) + 1;
+  const sizes = peers.map((p) => p.count);
+  const parts: string[] = [];
+  parts.push(
+    `With ${s.count} figures, ${s.name} is the ${rank === 1 ? "largest" : `${ordinal(rank)} largest`} of the ${peers.length} ${groupName} in the catalog, which range from ${Math.min(...sizes)} to ${Math.max(...sizes)} figures.`
+  );
+  const chase = chaseCount(s);
+  const blindPeers = peers.filter((p) => chaseCount(p) > 0);
+  if (chase > 0 && blindPeers.length >= 3) {
+    const share = (chase / s.count) * 100;
+    const avg = (blindPeers.reduce((a, p) => a + chaseCount(p) / p.count, 0) / blindPeers.length) * 100;
+    const diff = share - avg;
+    const verdict = Math.abs(diff) < 3 ? "close to the average" : diff > 0 ? "above the average" : "below the average";
+    parts.push(
+      `${chase} of its figures (${share.toFixed(0)}%) are chase tiers (Ultra Rare or rarer), ${verdict} of ${avg.toFixed(0)}% for comparable ${groupName}.`
+    );
+  }
+  if (s.movieCount > 1) {
+    const moreMovies = peers.filter((p) => p.movieCount > s.movieCount).length;
+    parts.push(
+      moreMovies === 0
+        ? `It draws on more movies and franchises (${s.movieCount}) than any other of the ${groupName}.`
+        : `Its ${s.movieCount} movies and franchises put it ${ordinal(moreMovies + 1)} for variety among the ${groupName}.`
+    );
+  }
+  return parts.join(" ");
 }
 
 const CHASE_TIERS = ["Ultra Rare", "Special Edition", "Limited Edition", "Super Rare"];
@@ -206,6 +249,8 @@ export default async function SeriesPage({ params }: Props) {
   );
   const note = SERIES_NOTES[summary.name];
   const paras = describe(summary, list);
+  const comparison = compare(summary, all);
+  const withPhotos = list.filter((f) => f.image).length;
   const info = insights(summary, list);
 
   const groupPeers = all.filter((s) => s.group === summary.group && s.slug !== summary.slug);
@@ -271,6 +316,7 @@ export default async function SeriesPage({ params }: Props) {
             {paras.map((p, i) => (
               <p key={i}>{p}</p>
             ))}
+            {comparison && <p>{comparison}</p>}
             <p>
               Want to know what the rarity labels mean? See <Link href="/guides/doorables-rarity-explained">Doorables rarity explained</Link>.
               Not sure which version of a character you have? Try <Link href="/guides/how-to-identify-doorables">how to identify your Doorables</Link>.
@@ -345,6 +391,14 @@ export default async function SeriesPage({ params }: Props) {
                 most new figures are repeats, and buy single figures for the last few chases. The{" "}
                 <Link href="/guides/how-doorables-mystery-packs-work">mystery packs guide</Link> explains why.
               </p>
+            ) : null}
+            {info.blind ? (
+              <aside className="cvCallout">
+                🧮 <strong>Plan your budget:</strong> enter how many {summary.name} figures you already have in the{" "}
+                <Link href={`/tools/completion-calculator?series=${summary.slug}`}>completion calculator</Link> to see how
+                many more figures and boxes finishing it is likely to take, or compare it with other lines in the{" "}
+                <Link href="/tools/series-explorer">series explorer</Link>.
+              </aside>
             ) : (
               <p>
                 Because {summary.name} is a fixed set, you know what you are getting and there are no duplicates. Sets
@@ -366,7 +420,14 @@ export default async function SeriesPage({ params }: Props) {
             )}
 
             <h2 id="checklist">Full {summary.name} checklist</h2>
-            <p>All {figures.length} figures, sorted by rarity and then by movie.</p>
+            <p>
+              All {figures.length} figures, sorted by rarity and then by movie.{" "}
+              {withPhotos === list.length
+                ? "Every figure has a verified catalog photo."
+                : withPhotos > 0
+                ? `${withPhotos} have a verified catalog photo; the rest are waiting for a collector photo we can confirm.`
+                : "We only show photos we can confirm are the right figure, so this checklist is names-only for now."}
+            </p>
           </div>
 
           <div className="cvFigures">

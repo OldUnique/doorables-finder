@@ -54,7 +54,11 @@ export default async function SeriesHub() {
         )}
         <p className="cvSectionText" style={{ marginTop: 16 }}>
           New to the line? Read the <Link className="cvLink" href="/guides/doorables-series-list">complete series overview</Link>{" "}
-          or <Link className="cvLink" href="/guides/doorables-rarity-explained">how rarity works</Link>.
+          or <Link className="cvLink" href="/guides/doorables-rarity-explained">how rarity works</Link>. Comparing
+          series? The <Link className="cvLink" href="/tools/series-explorer">series explorer</Link> puts them side by side,
+          and the <Link className="cvLink" href="/tools/completion-calculator">completion calculator</Link> shows how many
+          boxes finishing one is likely to take. For the story of each era, see the{" "}
+          <Link className="cvLink" href="/guides/doorables-series-timeline">series timeline and buying guide</Link>.
         </p>
       </header>
 

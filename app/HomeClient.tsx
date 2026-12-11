@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import NewsletterSignup from "../components/NewsletterSignup";
 import { getSupabase } from "../lib/supabase";
 import { GUIDES } from "../lib/guides";
+import { seriesSlug } from "../lib/catalog";
 import { EMPTY_SHOWCASE, type HomeShowcase, type ShowcaseFigure } from "../lib/homeShowcase";
 import "./home.css";
 
@@ -419,6 +420,12 @@ export default function HomePage({ showcase = EMPTY_SHOWCASE }: { showcase?: Hom
               <Link href="/collection?series=Series%2016" className="avBtn avBtnGold">
                 Track Series 16 →
               </Link>
+              <Link href="/guides/series-16-ticket-to-fun" className="avBtn avBtnGhost">
+                Read the deep dive
+              </Link>
+              <Link href="/series/series-16" className="avBtn avBtnGhost">
+                Full checklist
+              </Link>
             </div>
           </div>
         </section>
@@ -442,7 +449,7 @@ export default function HomePage({ showcase = EMPTY_SHOWCASE }: { showcase?: Hom
 
             <div className="avSeriesGrid">
               {showcase.series.map((s) => (
-                <Link key={s.name} href={`/collection?series=${encodeURIComponent(s.name)}`} className="avSeriesCard">
+                <Link key={s.name} href={`/series/${seriesSlug(s.name)}`} className="avSeriesCard">
                   <div className="avSeriesImg">
                     {s.image ? (
                       <Image src={s.image} alt="" fill sizes="(max-width: 700px) 45vw, 220px" className="avTileImg" />
@@ -494,6 +501,46 @@ export default function HomePage({ showcase = EMPTY_SHOWCASE }: { showcase?: Hom
           </div>
         </section>
 
+        {/* ---------- FREE TOOLS ---------- */}
+        <section className="avSection">
+          <div className="avSectionHead">
+            <div>
+              <div className="avEyebrow">Free collector tools</div>
+              <h2 className="avH2">Plan smarter before you buy another box</h2>
+            </div>
+            <Link href="/tools" className="avTextLink">All tools →</Link>
+          </div>
+          <div className="avGuideGrid">
+            <Link href="/tools/completion-calculator" className="avGuideCard">
+              <span className="avGuideEmoji" aria-hidden="true">🧮</span>
+              <span className="avGuideTitle">Completion &amp; pull odds calculator</span>
+              <span className="avGuideText">
+                Pick a series, enter what you own, and see how many more figures and boxes finishing it should take,
+                plus your odds of pulling a specific chase figure.
+              </span>
+              <span className="avGuideMeta">Open the calculator →</span>
+            </Link>
+            <Link href="/tools/series-explorer" className="avGuideCard">
+              <span className="avGuideEmoji" aria-hidden="true">📊</span>
+              <span className="avGuideTitle">Series &amp; rarity explorer</span>
+              <span className="avGuideText">
+                Compare every series, wave and set side by side: checklist size, chase figures, movie variety and how
+                hard each one is to finish.
+              </span>
+              <span className="avGuideMeta">Compare series →</span>
+            </Link>
+            <Link href="/series" className="avGuideCard">
+              <span className="avGuideEmoji" aria-hidden="true">🗂️</span>
+              <span className="avGuideTitle">Every Doorables checklist</span>
+              <span className="avGuideText">
+                Full checklists for every series and set we track, with rarities, movies, chase figures and verified
+                photos.
+              </span>
+              <span className="avGuideMeta">Browse checklists →</span>
+            </Link>
+          </div>
+        </section>
+
         {/* ---------- COLLECTOR GUIDES ---------- */}
         <section className="avSection">
           <div className="avSectionHead">
@@ -505,7 +552,7 @@ export default function HomePage({ showcase = EMPTY_SHOWCASE }: { showcase?: Hom
           </div>
 
           <div className="avGuideGrid">
-            {GUIDES.slice(0, 6).map((g) => (
+            {[...GUIDES].sort((a, b) => b.updated.localeCompare(a.updated)).slice(0, 6).map((g) => (
               <Link key={g.slug} href={`/guides/${g.slug}`} className="avGuideCard">
                 <span className="avGuideEmoji" aria-hidden="true">{g.emoji}</span>
                 <span className="avGuideTitle">{g.title}</span>

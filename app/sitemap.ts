@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "../lib/seo";
 import { GUIDES } from "../lib/guides";
-import { getCatalog, summarizeSeries } from "../lib/catalog";
+import { getCatalog, isIndexableSeries, summarizeSeries } from "../lib/catalog";
 
 // Rebuild the sitemap at most once an hour so new series show up.
 export const revalidate = 3600;
@@ -15,6 +15,9 @@ const staticRoutes: { path: string; changeFrequency: ChangeFrequency; priority: 
   { path: "/guides", changeFrequency: "weekly", priority: 0.9 },
   { path: "/series", changeFrequency: "weekly", priority: 0.9 },
   { path: "/faq", changeFrequency: "monthly", priority: 0.8 },
+  { path: "/tools", changeFrequency: "monthly", priority: 0.9 },
+  { path: "/tools/completion-calculator", changeFrequency: "monthly", priority: 0.9 },
+  { path: "/tools/series-explorer", changeFrequency: "weekly", priority: 0.8 },
   { path: "/contact", changeFrequency: "yearly", priority: 0.4 },
   { path: "/privacy", changeFrequency: "yearly", priority: 0.3 },
   { path: "/terms", changeFrequency: "yearly", priority: 0.3 },
@@ -41,7 +44,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   let series: MetadataRoute.Sitemap = [];
   try {
     series = summarizeSeries(await getCatalog())
-      .filter((s) => s.count >= 4)
+      .filter(isIndexableSeries)
       .map((s) => ({
       url: `${SITE_URL}/series/${s.slug}`,
       lastModified: now,

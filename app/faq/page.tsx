@@ -97,6 +97,10 @@ function sections(stats: { figures: number; series: number; mainSeries: number; 
           a: "Because of how blind boxes work. Once you own about half of a series, roughly every other figure you open is one you already have, and the share keeps rising as you get closer to finishing. That is normal. Duplicates become your trading stock.",
         },
         {
+          q: "How many boxes does it take to finish a series?",
+          a: "More than most people expect. Even if every figure were equally likely, finishing a 50-figure series from scratch takes about 225 figures on average, and rarer tiers push that higher. The free [completion calculator](/tools/completion-calculator) works it out for any series from what you already own, and [the math of finishing a series](/guides/doorables-completion-math) explains why.",
+        },
+        {
           q: "Where can I buy Doorables?",
           a: "Doorables are sold by major toy retailers and online stores, and some sets are store exclusives. For older or rare figures, collectors buy from other collectors and resellers. See [where to buy Doorables and how to find rare figures](/guides/finding-rare-doorables).",
         },

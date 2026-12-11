@@ -15,6 +15,9 @@ const CATEGORIES: GuideMeta["category"][] = ["Getting started", "Collecting", "B
 
 export default function GuidesHub() {
   const featured = GUIDES[0];
+  const latest = GUIDES.reduce((m, g) => (g.updated > m ? g.updated : m), "");
+  const newest = GUIDES.filter((g) => g.updated === latest && g.slug !== featured.slug).slice(0, 4);
+  const newestSlugs = new Set(newest.map((g) => g.slug));
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
@@ -60,8 +63,22 @@ export default function GuidesHub() {
         </span>
       </Link>
 
+      <section>
+        <h2 className="cvSectionTitle">New and in-depth</h2>
+        <div className="cvGrid">
+          {newest.map((g) => (
+            <Link key={g.slug} href={`/guides/${g.slug}`} className="cvCard">
+              <span className="cvCardEmoji" aria-hidden="true">{g.emoji}</span>
+              <span className="cvCardTitle">{g.title}</span>
+              <span className="cvCardText">{g.description}</span>
+              <span className="cvCardMeta">{g.readMinutes} min read →</span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
       {CATEGORIES.map((cat) => {
-        const list = GUIDES.filter((g) => g.category === cat && g.slug !== featured.slug);
+        const list = GUIDES.filter((g) => g.category === cat && g.slug !== featured.slug && !newestSlugs.has(g.slug));
         if (!list.length) return null;
         return (
           <section key={cat}>
@@ -88,6 +105,8 @@ export default function GuidesHub() {
         </p>
         <div className="cvBtnRow">
           <Link href="/series" className="cvBtn">See all series & sets</Link>
+          <Link href="/tools/completion-calculator" className="cvBtn cvBtnGhost">Completion calculator</Link>
+          <Link href="/tools/series-explorer" className="cvBtn cvBtnGhost">Series explorer</Link>
           <Link href="/faq" className="cvBtn cvBtnGhost">Read the Doorables FAQ</Link>
           <Link href="/demo" className="cvBtn cvBtnGhost">Try the free tracker demo</Link>
         </div>

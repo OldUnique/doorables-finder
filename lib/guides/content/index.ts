@@ -12,6 +12,10 @@ import packs from "./how-doorables-mystery-packs-work";
 import glossary from "./doorables-glossary";
 import budget from "./doorables-collecting-on-a-budget";
 import care from "./caring-for-doorables";
+import timeline from "./doorables-series-timeline";
+import s16 from "./series-16-ticket-to-fun";
+import completionMath from "./doorables-completion-math";
+import boxCodes from "./doorables-checklists-and-box-codes";
 
 export const GUIDE_BODIES: Record<string, string> = {
   "what-are-disney-doorables": whatAre,
@@ -28,4 +32,8 @@ export const GUIDE_BODIES: Record<string, string> = {
   "doorables-glossary": glossary,
   "doorables-collecting-on-a-budget": budget,
   "caring-for-doorables": care,
+  "doorables-series-timeline": timeline,
+  "series-16-ticket-to-fun": s16,
+  "doorables-completion-math": completionMath,
+  "doorables-checklists-and-box-codes": boxCodes,
 };

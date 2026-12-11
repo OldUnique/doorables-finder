@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Prose, { headingsOf } from "../../../components/Prose";
-import { RarityTable, SeriesTable } from "../../../components/CatalogTables";
+import { CompletionTable, MainSeriesTable, RarityTable, SeriesTable, SeriesTierList } from "../../../components/CatalogTables";
 import { getCatalog, summarizeSeries } from "../../../lib/catalog";
 import { GUIDES, getGuide } from "../../../lib/guides";
 import { GUIDE_BODIES } from "../../../lib/guides/content";
@@ -40,16 +40,24 @@ export default async function GuidePage({ params }: Props) {
   const body = GUIDE_BODIES[slug];
   if (!guide || !body) notFound();
 
-  const needsCatalog = body.includes("[[rarity-table]]") || body.includes("[[series-table]]");
+  const needsCatalog = body.includes("[[");
   const figures = needsCatalog ? await getCatalog() : [];
+  const summaries = summarizeSeries(figures);
   const slots = {
     "rarity-table": <RarityTable figures={figures} />,
-    "series-table": <SeriesTable series={summarizeSeries(figures)} />,
+    "series-table": <SeriesTable series={summaries} />,
+    "main-series-table": <MainSeriesTable series={summaries} />,
+    "completion-table": <CompletionTable series={summaries} />,
+    "s16-checklist": <SeriesTierList figures={figures} series="Series 16" />,
   };
 
   const toc = headingsOf(body);
   const index = GUIDES.findIndex((g) => g.slug === slug);
-  const related = [...GUIDES.slice(index + 1), ...GUIDES.slice(0, index)].slice(0, 3);
+  const rotated = [...GUIDES.slice(index + 1), ...GUIDES.slice(0, index)];
+  const related = [
+    ...rotated.filter((g) => g.category === guide.category),
+    ...rotated.filter((g) => g.category !== guide.category),
+  ].slice(0, 3);
 
   const jsonLd = [
     {
@@ -58,7 +66,9 @@ export default async function GuidePage({ params }: Props) {
       headline: guide.title,
       description: guide.description,
       dateModified: guide.updated,
-      datePublished: "2026-11-14",
+      datePublished: guide.published || "2026-11-14",
+      image: `${SITE_URL}/icon.png`,
+      inLanguage: "en-US",
       mainEntityOfPage: `${SITE_URL}/guides/${guide.slug}`,
       author: { "@type": "Person", name: "Josh, Adorable Vault" },
       publisher: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
@@ -118,6 +128,14 @@ export default async function GuidePage({ params }: Props) {
               </ul>
             </div>
           )}
+          <div className="cvBox">
+            <div className="cvBoxTitle">Free collector tools</div>
+            <ul className="cvToc">
+              <li><Link href="/tools/completion-calculator">🧮 Completion &amp; odds calculator</Link></li>
+              <li><Link href="/tools/series-explorer">📊 Series &amp; rarity explorer</Link></li>
+              <li><Link href="/series">🗂️ Every checklist</Link></li>
+            </ul>
+          </div>
           <div className="cvBox">
             <div className="cvBoxTitle">Track your Doorables</div>
             <div className="cvBoxText">

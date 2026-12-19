@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import PhotoSubmitModal, { type PhotoTargetFigure } from "../../../components/PhotoSubmitModal";
 
 export type IdentifierItem = {
   id: string;
@@ -40,7 +41,10 @@ export default function FigureIdentifier({ items, seriesNames, movies, rarities 
   const [movie, setMovie] = useState("all");
   const [rarity, setRarity] = useState("all");
   const [photosOnly, setPhotosOnly] = useState(false);
+  const [missingOnly, setMissingOnly] = useState(false);
   const [limit, setLimit] = useState(PAGE_SIZE);
+  const [target, setTarget] = useState<PhotoTargetFigure | null>(null);
+  const [submittedIds, setSubmittedIds] = useState<Record<string, boolean>>({});
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -49,13 +53,14 @@ export default function FigureIdentifier({ items, seriesNames, movies, rarities 
       if (movie !== "all" && f.movie !== movie) return false;
       if (rarity !== "all" && f.rarity !== rarity) return false;
       if (photosOnly && !f.image) return false;
+      if (missingOnly && f.image) return false;
       if (q) {
         const hay = `${f.name} ${f.movie} ${f.series} ${f.sub} ${f.rarity}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
-  }, [items, query, series, movie, rarity, photosOnly]);
+  }, [items, query, series, movie, rarity, photosOnly, missingOnly]);
 
   const seriesCount = useMemo(() => new Set(filtered.map((f) => f.series)).size, [filtered]);
   const photoCount = useMemo(() => filtered.filter((f) => f.image).length, [filtered]);
@@ -67,6 +72,7 @@ export default function FigureIdentifier({ items, seriesNames, movies, rarities 
     setMovie("all");
     setRarity("all");
     setPhotosOnly(false);
+    setMissingOnly(false);
     setLimit(PAGE_SIZE);
   }
 
@@ -169,14 +175,30 @@ export default function FigureIdentifier({ items, seriesNames, movies, rarities 
               type="checkbox"
               checked={photosOnly}
               onChange={(e) => {
-                setPhotosOnly(e.target.checked);
+                const checked = e.target.checked;
+                setPhotosOnly(checked);
+                if (checked) setMissingOnly(false);
                 setLimit(PAGE_SIZE);
               }}
             />
             <span>Only show figures with verified photos</span>
           </label>
 
-          {(query || series !== "all" || movie !== "all" || rarity !== "all" || photosOnly) && (
+          <label className="tlCheck">
+            <input
+              type="checkbox"
+              checked={missingOnly}
+              onChange={(e) => {
+                const checked = e.target.checked;
+                setMissingOnly(checked);
+                if (checked) setPhotosOnly(false);
+                setLimit(PAGE_SIZE);
+              }}
+            />
+            <span>Only show figures needing a photo</span>
+          </label>
+
+          {(query || series !== "all" || movie !== "all" || rarity !== "all" || photosOnly || missingOnly) && (
             <button type="button" className="tlSegBtn" onClick={reset}>
               Reset filters
             </button>
@@ -212,24 +234,55 @@ export default function FigureIdentifier({ items, seriesNames, movies, rarities 
         ) : (
           <>
             <div className="cvFigures" style={{ marginTop: 14 }}>
-              {visible.map((f) => (
-                <Link key={f.id} href={`/series/${f.slug}`} className="cvFigure tlFigLink">
-                  <div className="cvFigureImg">
-                    {f.image ? (
-                      <img src={f.image} alt={`${f.name} (${f.series}) Doorable`} loading="lazy" decoding="async" />
-                    ) : (
-                      <span aria-hidden="true">💜</span>
+              {visible.map((f) => {
+                const sent = !!submittedIds[f.id];
+                return (
+                  <div key={f.id} className="cvFigure">
+                    <Link href={`/series/${f.slug}`} className="tlFigLink" style={{ display: "flex", flexDirection: "column", gap: 6, textDecoration: "none", color: "inherit" }}>
+                      <div className="cvFigureImg">
+                        {f.image ? (
+                          <img src={f.image} alt={`${f.name} (${f.series}) Doorable`} loading="lazy" decoding="async" />
+                        ) : (
+                          <div className="psEmptyThumb">
+                            <span aria-hidden="true" className="psEmptyIcon">📷</span>
+                            <span className="psEmptyLabel">No photo yet</span>
+                          </div>
+                        )}
+                      </div>
+                      <span className="cvRarity" data-r={f.rarity}>{f.rarity}</span>
+                      <div className="cvFigureName">{f.name}</div>
+                      <div className="cvFigureMeta">
+                        {f.series}
+                        {f.sub ? ` · ${f.sub}` : ""}
+                      </div>
+                      {f.movie && <div className="cvFigureMeta">{f.movie}</div>}
+                    </Link>
+                    {!f.image && (
+                      sent ? (
+                        <div className="psSentBadge" role="status">
+                          ✓ Sent for review
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          className="psCardBtn"
+                          onClick={() =>
+                            setTarget({
+                              id: f.id,
+                              name: f.name,
+                              series: f.series,
+                              movie: f.movie,
+                              rarity: f.rarity,
+                            })
+                          }
+                        >
+                          📷 Add photo
+                        </button>
+                      )
                     )}
                   </div>
-                  <span className="cvRarity" data-r={f.rarity}>{f.rarity}</span>
-                  <div className="cvFigureName">{f.name}</div>
-                  <div className="cvFigureMeta">
-                    {f.series}
-                    {f.sub ? ` · ${f.sub}` : ""}
-                  </div>
-                  {f.movie && <div className="cvFigureMeta">{f.movie}</div>}
-                </Link>
-              ))}
+                );
+              })}
             </div>
 
             {visible.length < filtered.length && (
@@ -246,6 +299,12 @@ export default function FigureIdentifier({ items, seriesNames, movies, rarities 
           </>
         )}
       </section>
+
+      <PhotoSubmitModal
+        figure={target}
+        onClose={() => setTarget(null)}
+        onSubmitted={(id) => setSubmittedIds((prev) => ({ ...prev, [id]: true }))}
+      />
     </>
   );
 }

@@ -13,6 +13,7 @@ import {
   type CatalogFigure,
   type SeriesSummary,
 } from "../../../lib/catalog";
+import SeriesChecklistClient from "../../../components/SeriesChecklistClient";
 import "../../content.css";
 
 export const revalidate = 3600;
@@ -430,20 +431,13 @@ export default async function SeriesPage({ params }: Props) {
             </p>
           </div>
 
-          <div className="cvFigures">
-            {figures.map((f) => (
-              <div key={f.id} className="cvFigure">
-                <div className="cvFigureImg">
-                  {f.image ? <img src={f.image} alt={`${f.name} Doorable`} loading="lazy" decoding="async" /> : <span aria-hidden="true">💜</span>}
-                </div>
-                <span className="cvRarity" data-r={f.rarity}>{f.rarity}</span>
-                <div className="cvFigureName">{f.name}</div>
-                <div className="cvFigureMeta">
-                  {[f.movie, summary.subcategories.length > 1 ? f.subcategory : ""].filter(Boolean).join(" · ") || "\u00a0"}
-                </div>
-              </div>
-            ))}
-          </div>
+          <SeriesChecklistClient
+            seriesName={summary.name}
+            figures={figures.map((f) => ({
+              ...f,
+              subcategory: summary.subcategories.length > 1 ? f.subcategory : "",
+            }))}
+          />
           <div className="cvProse" style={{ marginTop: 22 }}>
             <h2 id="faq">{summary.name} FAQ</h2>
             {info.faq.map((f) => (
@@ -464,6 +458,9 @@ export default async function SeriesPage({ params }: Props) {
             <div className="cvBtnRow">
               <Link href={`/collection?series=${encodeURIComponent(summary.name)}`} className="cvBtn">Open in tracker</Link>
               <Link href={`/tools/printable-checklist?series=${summary.slug}`} className="cvBtn cvBtnGhost">Print checklist</Link>
+              {withPhotos < list.length && (
+                <Link href="/help-add-photos" className="cvBtn cvBtnGhost">📷 Help add photos</Link>
+              )}
             </div>
           </div>
           {(prev || next) && (

@@ -89,7 +89,7 @@ export async function getCatalog(): Promise<CatalogFigure[]> {
       try {
         const res = await fetch(
           `${url}/rest/v1/doorables?select=id,name,series,subcategory,rarity,movie,image_url&order=id.asc&limit=1000&offset=${i * 1000}`,
-          { headers, next: { revalidate: 3600 } }
+          { headers, next: { revalidate: 3600, tags: ["catalog"] } }
         );
         if (!res.ok) return [] as Row[];
         return (await res.json()) as Row[];

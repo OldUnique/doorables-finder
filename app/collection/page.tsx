@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getSupabase } from "../../lib/supabase";
+import { normalizeImageForUpload } from "../../lib/imageNormalize";
 
 type Visibility = "private" | "extras_only" | "full";
 type ViewMode = "cards" | "list";
@@ -608,11 +609,20 @@ export default function Page() {
         return;
       }
 
-      const rawExt = file.name.split(".").pop() || "jpg";
+      let uploadFile = file;
+      try {
+        const normalized = await normalizeImageForUpload(file);
+        uploadFile = normalized.file;
+        URL.revokeObjectURL(normalized.previewUrl);
+      } catch {
+        // Fall back to original file if browser cannot decode via canvas
+      }
+
+      const rawExt = uploadFile.name.split(".").pop() || "jpg";
       const fileExt = rawExt.toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
       const filePath = `doorables/${card.id}/${user.id}-${Date.now()}.${fileExt}`;
 
-      const { error: uploadError } = await supabase.storage.from("submissions").upload(filePath, file, {
+      const { error: uploadError } = await supabase.storage.from("submissions").upload(filePath, uploadFile, {
         cacheControl: "3600",
         upsert: true,
       });

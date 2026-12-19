@@ -426,6 +426,7 @@ export default function RootLayout({
                 <a href="/guides">Guides</a>
                 <a href="/series">Checklists</a>
                 <a href="/tools">Tools</a>
+                <a href="/help-add-photos">Add Photos</a>
                 <a href="/faq">FAQ</a>
                 <a href="/about">About</a>
                 <a href="/contact">Contact</a>

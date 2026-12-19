@@ -40,6 +40,13 @@ const TOOLS = [
     cta: "Compare series",
   },
   {
+    href: "/help-add-photos",
+    emoji: "📷",
+    title: "Help add missing photos",
+    text: "Browse Doorables figures that still need a catalog photo and snap one from your phone in seconds. No account required — Josh reviews every photo.",
+    cta: "Add a missing photo",
+  },
+  {
     href: "/series",
     emoji: "🗂️",
     title: "Every checklist",

@@ -87,7 +87,7 @@ function getSubmitterId(submission: Submission) {
 function getSubmitterLabel(submission: Submission, usersById: Record<string, UserRow>) {
   const submitterId = getSubmitterId(submission);
 
-  if (!submitterId) return "Unknown user";
+  if (!submitterId) return "Guest collector (no account)";
   if (submitterId.includes("@")) return submitterId;
 
   return usersById[submitterId]?.email || submitterId;
@@ -365,7 +365,20 @@ export default function AdminSubmissionsPage() {
       return;
     }
 
-    setMessage("Approved image successfully 💜");
+    try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const token = sessionData.session?.access_token;
+      if (token) {
+        await fetch("/api/admin/revalidate-catalog", {
+          method: "POST",
+          headers: { Authorization: `Bearer ${token}` },
+        });
+      }
+    } catch {
+      // Cache will still expire automatically if revalidation call fails
+    }
+
+    setMessage("Approved image successfully 💜 Live series pages refreshed!");
     await loadEverything();
     setBusyId(null);
   }

@@ -341,7 +341,7 @@
   overflow: hidden;
   font-size: 30px;
 }
-.cvFigureImg img { width: 100%; height: 100%; object-fit: contain; padding: 8%; }
+.cvFigureImg img { width: 100%; height: 100%; object-fit: contain; padding: 8%; image-orientation: from-image; }
 .cvFigureName { font-size: 14px; font-weight: 950; line-height: 1.25; color: #fff; }
 .cvFigureMeta { font-size: 12px; font-weight: 750; color: rgba(255, 255, 255, 0.66); line-height: 1.35; }
 .cvRarity {
@@ -381,3 +381,279 @@ a.cvChip:hover { border-color: rgba(253, 230, 138, 0.55); color: var(--cv-gold);
   line-height: 1.55;
   font-weight: 700;
 }
+
+/* Photo submission cards, banner & mobile-first upload modal */
+.psBanner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  margin: 14px 0 16px;
+  padding: 14px 16px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, rgba(244, 114, 182, 0.16), rgba(168, 85, 247, 0.18));
+  border: 1px solid rgba(249, 168, 212, 0.34);
+}
+.psBannerText {
+  flex: 1 1 280px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.92);
+  font-weight: 700;
+}
+.psBannerText strong { color: #fff; font-weight: 950; }
+.psBannerActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.psFilterBtn {
+  min-height: 40px;
+  padding: 8px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 900;
+  cursor: pointer;
+}
+.psFilterBtn[aria-pressed="true"] {
+  background: linear-gradient(135deg, #f472b6, #a855f7);
+  border-color: transparent;
+}
+.psBannerLink {
+  font-size: 13px;
+  font-weight: 900;
+  color: var(--cv-gold);
+  text-decoration: none;
+  padding: 6px 4px;
+}
+.psBannerLink:hover { text-decoration: underline; }
+
+.psEmptyThumb {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(145deg, #fdf2f8, #f3e8ff);
+  color: #6b21a8;
+  text-align: center;
+  padding: 8px;
+}
+.psEmptyIcon { font-size: 26px; line-height: 1; }
+.psEmptyLabel { font-size: 11px; font-weight: 900; color: #7e22ce; }
+
+.psCardBtn {
+  margin-top: auto;
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(249, 168, 212, 0.48);
+  background: linear-gradient(135deg, rgba(244, 114, 182, 0.92), rgba(168, 85, 247, 0.94));
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 950;
+  cursor: pointer;
+  box-shadow: 0 8px 18px rgba(168, 85, 247, 0.25);
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+.psCardBtn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.psCardBtn:active { transform: translateY(0); }
+
+.psSentBadge {
+  margin-top: auto;
+  width: 100%;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: rgba(34, 197, 94, 0.2);
+  border: 1px solid rgba(134, 239, 172, 0.45);
+  color: #dcfce7;
+  font-size: 12.5px;
+  font-weight: 900;
+  text-align: center;
+}
+
+.psBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(18, 4, 34, 0.78);
+  backdrop-filter: blur(8px);
+}
+.psModal {
+  width: 100%;
+  max-width: 480px;
+  max-height: 92vh;
+  overflow-y: auto;
+  padding: 20px;
+  border-radius: 26px;
+  background: linear-gradient(160deg, #36135d, #4c1a73);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.55);
+  color: #fff;
+}
+.psHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.psEyebrow {
+  font-size: 11.5px;
+  font-weight: 950;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #f9a8d4;
+}
+.psTitle {
+  margin: 4px 0 0;
+  font-size: 22px;
+  font-weight: 1000;
+  line-height: 1.15;
+  color: #fff;
+}
+.psSub {
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  font-weight: 750;
+  color: rgba(255, 255, 255, 0.75);
+}
+.psClose {
+  flex: 0 0 auto;
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font-size: 18px;
+  font-weight: 900;
+  cursor: pointer;
+}
+.psPickWrap,
+.psPreviewWrap {
+  margin-top: 16px;
+}
+.psTip {
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 14px;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.9);
+  font-weight: 650;
+}
+.psActionGrid {
+  display: grid;
+  gap: 10px;
+}
+.psPrimaryBtn,
+.psSecondaryBtn {
+  width: 100%;
+  min-height: 50px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 950;
+  cursor: pointer;
+}
+.psPrimaryBtn {
+  border: 0;
+  background: linear-gradient(135deg, #f472b6, #a855f7);
+  color: #fff;
+  box-shadow: 0 14px 28px rgba(168, 85, 247, 0.36);
+}
+.psPrimaryBtn:disabled,
+.psSecondaryBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.psSecondaryBtn {
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.09);
+  color: #fff;
+}
+.psPreviewFrame {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  max-height: 300px;
+  margin: 0 auto;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.95);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+.psPreviewFrame img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 8px;
+  image-orientation: from-image;
+}
+.psPreviewMeta {
+  margin-top: 8px;
+  text-align: center;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #fde68a;
+}
+.psFine {
+  margin: 12px 0 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.7);
+  font-weight: 650;
+}
+.psError {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(239, 68, 68, 0.2);
+  border: 1px solid rgba(252, 165, 165, 0.5);
+  color: #fee2e2;
+  font-size: 13.5px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+.psSuccessBox {
+  margin-top: 16px;
+  text-align: center;
+  padding: 14px 6px 4px;
+}
+.psSuccessIcon { font-size: 40px; line-height: 1; }
+.psSuccessTitle { margin: 10px 0 6px; font-size: 20px; font-weight: 1000; color: #fde68a; }
+.psSuccessText { margin: 0 0 8px; font-size: 15px; line-height: 1.5; color: #fff; font-weight: 750; }
+.psSuccessBox .psPrimaryBtn { margin-top: 16px; }
+
+@media (max-width: 520px) {
+  .cvFigures {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .psModal {
+    padding: 16px;
+    border-radius: 22px;
+  }
+}
+

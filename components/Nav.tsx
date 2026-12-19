@@ -11,6 +11,7 @@ const navItems = [
   { href: "/guides", label: "Guides", icon: "📖" },
   { href: "/series", label: "Series", icon: "🗂️" },
   { href: "/tools", label: "Tools", icon: "🧮" },
+  { href: "/help-add-photos", label: "Add Photos", icon: "📷" },
   { href: "/faq", label: "FAQ", icon: "❓" },
   { href: "/collection", label: "Collection", icon: "🧸" },
   { href: "/sell", label: "Sell", icon: "🏷️" },

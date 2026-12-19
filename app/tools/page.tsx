@@ -6,11 +6,25 @@ import "../content.css";
 export const metadata: Metadata = pageMetadata({
   title: "Free Disney Doorables Collector Tools",
   description:
-    "Free tools for Disney Doorables collectors: a completion and pull odds calculator, a sortable series and rarity explorer, every checklist and a free collection tracker.",
+    "Free tools for Disney Doorables collectors: a figure identifier, printable checklist generator, completion and pull odds calculator, sortable series explorer and free collection tracker.",
   path: "/tools",
 });
 
 const TOOLS = [
+  {
+    href: "/tools/figure-identifier",
+    emoji: "🔎",
+    title: "Doorables figure identifier",
+    text: "Identify loose or mystery figures in seconds. Search the entire catalog by character, movie, series or rarity tier and compare verified photos side by side.",
+    cta: "Identify a figure",
+  },
+  {
+    href: "/tools/printable-checklist",
+    emoji: "🖨️",
+    title: "Printable checklist generator",
+    text: "Build a clean, ink-saving black-and-white printable checklist or PDF for any series or wave, grouped by rarity, movie or A–Z.",
+    cta: "Print a checklist",
+  },
   {
     href: "/tools/completion-calculator",
     emoji: "🧮",
@@ -80,29 +94,18 @@ export default function ToolsHub() {
       <div className="cvProse" style={{ marginTop: 28, maxWidth: 780 }}>
         <h2 id="why">Why we built these</h2>
         <p>
-          The most common question new collectors ask is some version of “how many more boxes until I finish?” The honest
-          answer depends on how big the series is, how its figures split across rarity tiers, and how many you already
-          have. The <Link href="/tools/completion-calculator">completion calculator</Link> does that math for you with the
-          real checklist, and it is upfront about what nobody outside the factory knows: the exact packing ratios.
+          Whether you are sorting a thrift-store bag of loose figures with the{" "}
+          <Link href="/tools/figure-identifier">figure identifier</Link>, printing a binder sheet with the{" "}
+          <Link href="/tools/printable-checklist">printable checklist generator</Link>, or estimating how many blind boxes a
+          series takes in the <Link href="/tools/completion-calculator">completion calculator</Link>, every tool here uses the
+          real Adorable Vault catalog.
         </p>
         <p>
           The <Link href="/tools/series-explorer">series explorer</Link> answers the next question: which series should I
-          collect? Some main series have twice as many figures as others, and some hide far more chase figures. Seeing
-          them side by side makes it easier to pick a goal that fits your budget.
+          collect? Some main series have twice as many figures as others, and some hide far more chase figures. Seeing every
+          wave side by side makes it easy to pick a set that fits your budget.
         </p>
-        <h2 id="learn">Learn the background</h2>
-        <ul>
-          <li><Link href="/guides/doorables-completion-math">The math of finishing a Doorables series</Link></li>
-          <li><Link href="/guides/doorables-series-timeline">Doorables series timeline and buying guide</Link></li>
-          <li><Link href="/guides/doorables-checklists-and-box-codes">Reading checklists, box labels and codes</Link></li>
-          <li><Link href="/guides/series-16-ticket-to-fun">Series 16: Ticket to Fun deep dive</Link></li>
-        </ul>
       </div>
-
-      <p className="cvFine">
-        Adorable Vault is fan-made and free, and not affiliated with Disney or Just Play. Questions or ideas for a new tool?
-        Email mydoorables@gmail.com.
-      </p>
     </div>
   );
 }

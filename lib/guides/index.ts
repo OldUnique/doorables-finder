@@ -94,6 +94,42 @@ export const GUIDES: GuideMeta[] = [
     updated: "2026-12-11",
   },
   {
+    slug: "series-15-in-full-bloom",
+    published: "2026-12-19",
+    title: "Disney Doorables Series 15 (In Full Bloom) Guide",
+    shortTitle: "Series 15 guide",
+    description:
+      "Complete guide to Disney Doorables Series 15 (In Full Bloom): all 30 garden-themed figures, rarity split, the 3 Special Editions, movie variety and why it is the easiest modern wave to finish.",
+    emoji: "🌸",
+    category: "Getting started",
+    readMinutes: 5,
+    updated: "2026-12-19",
+  },
+  {
+    slug: "series-12-pixel-perfect",
+    published: "2026-12-19",
+    title: "Disney Doorables Series 12 (Pixel Perfect) Guide",
+    shortTitle: "Series 12 guide",
+    description:
+      "Deep dive into Disney Doorables Series 12 (Pixel Perfect): all 65 figures, the 8 pixelated Special Editions, 2 Limited Editions, 15 Exclusives and smart collecting tips.",
+    emoji: "👾",
+    category: "Getting started",
+    readMinutes: 6,
+    updated: "2026-12-19",
+  },
+  {
+    slug: "star-wars-galaxy-peek-guide",
+    published: "2026-12-19",
+    title: "Star Wars Doorables Galaxy Peek Guide (Series 1–5)",
+    shortTitle: "Star Wars Galaxy Peek",
+    description:
+      "Everything to know about Star Wars Doorables Galaxy Peek Series 1 through 5: all 125 figures, 4-per-capsule format, how rarity tiers changed in Series 4 and 5, and completion tips.",
+    emoji: "🌌",
+    category: "Getting started",
+    readMinutes: 6,
+    updated: "2026-12-19",
+  },
+  {
     slug: "series-16-ticket-to-fun",
     published: "2026-12-11",
     title: "Doorables Series 16 Ticket to Fun: Complete Collector's Deep Dive",

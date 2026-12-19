@@ -204,7 +204,13 @@ export const SERIES_NOTES: Record<string, string> = {
   "Series 16":
     "Series 16, Ticket to Fun, is a festival and amusement-park theme released in July 2026. Just Play splits it into five zones: Perfect Prizes, Amazing Amusements, All Fun & Games, Enchanted Entertainers and Festival Foodies. Every figure comes with a pop-on base, and some connect, like the Stitch, Angel and Leroy coaster cars. The Special Edition chases have iridescent, scented, flocked or glow-in-the-dark finishes.",
   "Star Wars":
-    "Star Wars Doorables arrived in 2024 with Galaxy Peek capsules, and the line has continued through several numbered series. In this catalog the Star Wars figures are grouped together, with the numbered Galaxy Peek series shown as subcategories.",
+    "Star Wars Doorables launched in 2024 with Galaxy Peek capsules from Just Play. Each numbered Galaxy Peek series has 25 figures packed 4 per capsule across iconic Star Wars films and Disney+ series. In this catalog all five numbered Galaxy Peek waves (125 figures total) are grouped under Star Wars with each series listed as a subcategory.",
+  "Marvel":
+    "Marvel Doorables from Just Play span three 25-figure blind waves in this catalog (75 figures total): Series 1 Wave 1, Series 2, and the 2026 Marvel Doorables Action Peek capsules. Action Peek packs 4 action-posed figures per interdimensional-portal capsule and includes 5 Vibranium Special Edition chases.",
+  "Let's Go":
+    "Disney Doorables Let's Go Around the World is Just Play's travel-themed blind-box line, packaged behind airplane doors with getaway themes including camping, tropical, international, amusement, and snow vacations. The catalog tracks 80 figures across Series 1 (40 figures) and Series 2 (40 figures).",
+  "Academy":
+    "Disney Doorables Academy is Just Play's back-to-school spin-off line, featuring classroom, locker, and school-spirit styling. The catalog tracks 67 figures across the 45-figure main blind-box wave, 15 Surprise Locker figures, and the 7-figure Pep Rally exclusive set.",
   "Costume Foodies":
     "Costume Foodies is a 36-figure line of characters dressed as food. Only the figures that Just Play and Disney Store have officially named are in the catalog so far; the rest will be added when a full list is published.",
 };

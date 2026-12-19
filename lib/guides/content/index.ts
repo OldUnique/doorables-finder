@@ -16,6 +16,9 @@ import timeline from "./doorables-series-timeline";
 import s16 from "./series-16-ticket-to-fun";
 import completionMath from "./doorables-completion-math";
 import boxCodes from "./doorables-checklists-and-box-codes";
+import s15 from "./series-15-in-full-bloom";
+import s12 from "./series-12-pixel-perfect";
+import swGalaxy from "./star-wars-galaxy-peek-guide";
 
 export const GUIDE_BODIES: Record<string, string> = {
   "what-are-disney-doorables": whatAre,
@@ -36,4 +39,7 @@ export const GUIDE_BODIES: Record<string, string> = {
   "series-16-ticket-to-fun": s16,
   "doorables-completion-math": completionMath,
   "doorables-checklists-and-box-codes": boxCodes,
+  "series-15-in-full-bloom": s15,
+  "series-12-pixel-perfect": s12,
+  "star-wars-galaxy-peek-guide": swGalaxy,
 };

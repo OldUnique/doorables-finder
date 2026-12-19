@@ -18,6 +18,8 @@ const staticRoutes: { path: string; changeFrequency: ChangeFrequency; priority: 
   { path: "/tools", changeFrequency: "monthly", priority: 0.9 },
   { path: "/tools/completion-calculator", changeFrequency: "monthly", priority: 0.9 },
   { path: "/tools/series-explorer", changeFrequency: "weekly", priority: 0.8 },
+  { path: "/tools/figure-identifier", changeFrequency: "weekly", priority: 0.9 },
+  { path: "/tools/printable-checklist", changeFrequency: "monthly", priority: 0.8 },
   { path: "/contact", changeFrequency: "yearly", priority: 0.4 },
   { path: "/privacy", changeFrequency: "yearly", priority: 0.3 },
   { path: "/terms", changeFrequency: "yearly", priority: 0.3 },

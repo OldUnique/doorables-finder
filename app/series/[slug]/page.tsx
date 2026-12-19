@@ -463,7 +463,7 @@ export default async function SeriesPage({ params }: Props) {
             </div>
             <div className="cvBtnRow">
               <Link href={`/collection?series=${encodeURIComponent(summary.name)}`} className="cvBtn">Open in tracker</Link>
-              <Link href="/demo" className="cvBtn cvBtnGhost">Free demo</Link>
+              <Link href={`/tools/printable-checklist?series=${summary.slug}`} className="cvBtn cvBtnGhost">Print checklist</Link>
             </div>
           </div>
           {(prev || next) && (
